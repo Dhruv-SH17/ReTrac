@@ -1,0 +1,157 @@
+:root {
+  color-scheme: dark;
+  --bg: #121315;
+  --card: #1b1d20;
+  --line: #33363b;
+  --dots: #555a62;
+  --text: #ededee;
+  --muted: #9a9ea5;
+  --blue: #86a8cf;
+  --red: #e07a78;
+  --card-width: 260px;
+  font: 15px/1.5 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body, h1, h2, p, ul { margin: 0; }
+h1 { font-size: 1.6rem; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; }
+p, h1, h2, .title, li span { overflow-wrap: anywhere; }
+a { color: inherit; }
+button, input, textarea { font: inherit; color: inherit; }
+button { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--muted); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--text); border-color: var(--text); color: var(--bg); }
+button.danger { color: var(--red); border-color: var(--red); }
+button.danger:hover:not(:disabled) { background: var(--red); border-color: var(--red); color: var(--bg); }
+.hidden { visibility: hidden; }
+input:not([type='checkbox'], [type='file']), textarea {
+  width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 7px 10px;
+}
+textarea { resize: vertical; }
+input[type='checkbox'] { accent-color: var(--text); width: 17px; height: 17px; margin: 0; flex: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+img { display: block; max-width: 100%; border-radius: 6px; }
+.muted { color: var(--muted); }
+.error { border: 1px solid var(--muted); border-radius: 6px; padding: 8px 12px; margin: 12px auto; max-width: 640px; }
+.notice { padding: 64px 24px; text-align: center; color: var(--muted); }
+
+.bar {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 20px;
+  position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line);
+}
+.bar a { text-decoration: none; color: var(--muted); }
+.bar a:hover { color: var(--text); }
+.controls { display: flex; align-items: center; gap: 16px; }
+.switch { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.centred { max-width: 420px; margin: 18vh auto 0; padding: 0 24px; display: grid; gap: 16px; justify-items: start; }
+.home { max-width: 640px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 20px; }
+.home ul { list-style: none; padding: 0; }
+.home li a {
+  display: flex; justify-content: space-between; gap: 16px; padding: 14px 4px;
+  border-bottom: 1px solid var(--line); text-decoration: none;
+}
+.home li a:hover { border-color: var(--muted); }
+.home li a .muted { flex: none; }
+.add { display: flex; gap: 8px; }
+.actions { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+.heading {
+  max-width: 640px; margin: 0 auto; padding: 32px 20px 8px; text-align: center; display: grid; gap: 6px; justify-items: center;
+}
+.heading p, .branch-head p, .more p { white-space: pre-wrap; }
+.tools { display: flex; gap: 4px; margin-top: 8px; }
+.tools button { padding: 2px 8px; font-size: 13px; color: var(--muted); }
+
+/* Roadmap. Rows are ordinary layout, so cards push each other apart and never overlap. */
+.canvas { overflow-x: auto; padding: 24px 20px 80px; }
+.branch { padding-bottom: 24px; }
+.branch.main { width: max-content; min-width: 100%; }
+.row { display: grid; }
+.main > .row { grid-template-columns: 1fr var(--card-width) 1fr; }
+.right > .row { grid-template-columns: var(--card-width) auto; justify-content: start; }
+.left > .row { grid-template-columns: auto var(--card-width); justify-content: end; }
+.cell { position: relative; padding-bottom: 28px; }
+.linked > .cell::before, .branch-head::before {
+  content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dotted var(--dots);
+}
+.card, .branch-head { width: var(--card-width); }
+.card { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.card.overdue { border-color: var(--red); }
+.card.overdue .date { color: var(--red); }
+.card.done .title { color: var(--muted); }
+.card.lifted { opacity: 0.35; }
+.line { display: flex; align-items: flex-start; gap: 10px; }
+.line input { margin-top: 3px; }
+.title {
+  flex: 1; min-width: 0; padding: 0; border: 0; border-radius: 3px; text-align: left;
+  display: flex; justify-content: space-between; gap: 8px;
+}
+.title > span:first-child { min-width: 0; }
+.chevron { color: var(--muted); transition: rotate 0.15s; align-self: flex-start; }
+.chevron.open { rotate: 90deg; }
+.handle { border: 0; padding: 0 2px; color: var(--muted); cursor: grab; touch-action: none; }
+.date { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.more { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.picture { padding: 0; border: 0; cursor: zoom-in; }
+.branch-head { position: relative; padding-bottom: 20px; }
+.branch-head::before { top: 24px; }
+.branch-head > * { position: relative; background: var(--bg); }
+.branch-head h2 { padding-top: 10px; }
+.branch-head p { color: var(--muted); font-size: 14px; }
+.branch-head .tools { margin: 0; padding-top: 8px; }
+.branch > .add, .branch > .empty { width: var(--card-width); }
+.empty { color: var(--muted); font-size: 14px; }
+.drop { height: 3px; border-radius: 2px; background: var(--blue); position: relative; width: var(--card-width); margin-bottom: 10px; }
+.main > .add, .main > .empty, .main > .drop { margin-inline: auto; }
+.left > .branch-head, .left > .add, .left > .empty, .left > .drop { margin-left: auto; }
+.left > .branch-head { text-align: right; }
+.left > .branch-head .tools { justify-content: flex-end; }
+.offshoot { position: relative; }
+.side.right > .offshoot { padding-left: 48px; }
+.side.left > .offshoot { padding-right: 48px; }
+.offshoot::before { content: ''; position: absolute; top: 22px; width: 40px; border-top: 2px dotted var(--dots); }
+.side.right > .offshoot::before { left: 0; }
+.side.left > .offshoot::before { right: 0; }
+.offshoot:not(:last-child)::after {
+  content: ''; position: absolute; top: 22px; bottom: -22px; border-left: 2px dotted var(--dots);
+}
+.side.right > .offshoot::after { left: 20px; }
+.side.left > .offshoot::after { right: 20px; }
+.ghost { position: fixed; left: 0; top: 0; z-index: 20; pointer-events: none; opacity: 0.9; }
+
+dialog {
+  background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 10px;
+  padding: 20px; width: min(480px, calc(100vw - 32px));
+}
+dialog.wide { width: fit-content; max-width: calc(100vw - 32px); }
+dialog.wide img { max-height: 78vh; }
+dialog.wide .actions { margin-top: 12px; }
+dialog::backdrop { background: rgb(0 0 0 / 0.6); }
+.details, .confirm { display: grid; gap: 14px; }
+.details label { display: grid; gap: 4px; color: var(--muted); font-size: 14px; }
+.details label input, .details textarea { color: var(--text); }
+.details .error { margin: 0; }
+.details .actions .muted { margin-right: auto; }
+.images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.images:empty { display: none; }
+.thumb { display: grid; gap: 4px; align-content: start; }
+.thumb button { padding: 2px 8px; font-size: 13px; }
+
+/* Phones: branches drop underneath their item, indented. */
+@media (max-width: 760px) {
+  .branch.main { width: auto; }
+  .branch > .row { grid-template-columns: minmax(0, 1fr); justify-content: stretch; position: relative; }
+  .cell { order: -1; z-index: 1; padding-bottom: 20px; }
+  .card, .branch-head, .branch > .add, .branch > .empty, .drop { width: 100%; }
+  .linked > .cell::before { display: none; }
+  .row.linked::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 2px dotted var(--dots); }
+  .branch-head::before { left: 8px; }
+  .left > .branch-head { text-align: left; }
+  .left > .branch-head .tools { justify-content: flex-start; }
+  .side.left > .offshoot, .side.right > .offshoot { padding: 0 0 0 32px; }
+  .side.left > .offshoot::before, .side.right > .offshoot::before { left: 10px; right: auto; width: 18px; }
+  .side.left > .offshoot::after, .side.right > .offshoot::after { left: 8px; right: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

@@ -1,0 +1,86 @@
+# ReTrac
+
+A lightweight web app for tracking your progress along any skill or path, laid out as a roadmap.
+
+## Features
+
+- Multiple roadmaps, each with a main path of checklist items joined by a dotted line
+- Branches off any item, with their own titles, descriptions, items and further branches
+- Descriptions, images and target dates on items, with overdue items shown in red
+- Edit mode for adding, changing and dragging items. With it off, you can only tick items, expand them and view images
+- An MCP server, so Claude can create and manage roadmaps in your account
+
+## Tech stack
+
+- Svelte, Vite and TypeScript
+- Supabase for the database, image storage and Google sign-in
+- Netlify for hosting, the MCP server and a daily keep-alive query
+
+## Run it locally
+
+You need a recent version of Node.js, a [Supabase](https://supabase.com) project and a Google OAuth client.
+
+1. Install the dependencies:
+
+   ```
+   npm install
+   ```
+
+2. Run `supabase/migrations/0001_init.sql` in the Supabase SQL editor.
+3. In Google Cloud, create an OAuth client of type **Web application**. Add `http://localhost:5173` as a JavaScript origin, and the callback URL from Supabase's Google provider page as a redirect URI.
+4. In Supabase, turn on the Google provider with that client's ID and secret.
+5. In Supabase, under **Authentication > URL Configuration**, set the Site URL to `http://localhost:5173` and add it to the redirect URLs.
+6. Copy `.env.example` to `.env` and fill in your values:
+
+   | Variable | Value |
+   |---|---|
+   | `VITE_SUPABASE_URL` | Your project URL |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Your publishable key. Never use the secret key, because this value is included in the public site |
+
+7. Start the app and open `http://localhost:5173`:
+
+   ```
+   npm run dev
+   ```
+
+`npm run dev` doesn't run the Netlify functions, so the MCP server isn't available at that address.
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the development server |
+| `npm run check` | Checks types |
+| `npm run build` | Builds the site into `dist` |
+| `npm run preview` | Serves the built site locally |
+
+## Deploy to Netlify
+
+1. Import the GitHub repository into Netlify. The build settings come from `netlify.toml`.
+2. Add both `VITE_` variables in Netlify before the first deploy.
+3. In Supabase, change the Site URL to your Netlify address and add that address to the redirect URLs. Keep the localhost one for development.
+
+The free Supabase plan pauses projects after a week of inactivity. `netlify/functions/keepalive.ts` queries the database once a day to help prevent that.
+
+## Connect Claude
+
+This needs the deployed site.
+
+1. In Supabase, turn on the OAuth server with dynamic client registration, and set its authorization path to `/oauth/consent`.
+2. In Claude, add a custom connector with the URL `https://YOUR-SITE/mcp`.
+3. Sign in to ReTrac and choose **Allow**.
+
+You can then ask Claude for things like "make me a roadmap for learning guitar". Claude can also edit and delete roadmaps when you ask, but it can't add images.
+
+## Project structure
+
+| Path | Contents |
+|---|---|
+| `src/` | The web app |
+| `src/lib/` | Data access, roadmap state, dragging and image compression |
+| `netlify/functions/` | The MCP server and the daily keep-alive |
+| `supabase/migrations/` | Database schema and security rules |
+
+## Privacy
+
+Roadmaps and images are private to the account that created them, enforced by row-level security in the database. Claude connects as the signed-in user, so the same rules apply to it.

@@ -1,0 +1,7 @@
+node_modules
+dist
+.netlify
+.env
+.env.*
+!.env.example
+project_plan.md

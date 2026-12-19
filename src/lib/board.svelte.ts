@@ -1,0 +1,129 @@
+import * as api from './api'
+import { branchIdsUnder, branchIdsUnderItem, imagesUnder, type Branch, type Item, type Roadmap } from './tree'
+
+/** State of the open roadmap. */
+export class Board {
+  roadmap = $state<Roadmap | null>(null)
+  branches = $state<Branch[]>([])
+  items = $state<Item[]>([])
+  loading = $state(true)
+  editing = $state(false)
+  error = $state('')
+  dragging = $state<string | null>(null)
+  drop = $state<{ branchId: string; index: number } | null>(null)
+  editItem = $state<Item | null>(null)
+  editBranch = $state<Branch | null>(null)
+  viewing = $state<string | null>(null)
+
+  main = $derived(this.branches.find((b) => !b.parent_item_id))
+  done = $derived(this.items.filter((i) => i.done).length)
+
+  /** Runs a change; on failure shows the error and reloads what is really saved. */
+  async run(action: () => Promise<void>) {
+    this.error = ''
+    try {
+      await action()
+      return true
+    } catch (e) {
+      const message = e instanceof Error ? e.message : String(e)
+      if (this.roadmap) await this.load(this.roadmap.id)
+      this.error = message
+      return false
+    }
+  }
+
+  async load(id: string) {
+    try {
+      const data = await api.loadRoadmap(id)
+      this.roadmap = data.roadmap
+      this.branches = data.branches
+      this.items = data.items
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : String(e)
+    }
+    this.loading = false
+  }
+
+  itemsOf(branchId: string) {
+    return this.items.filter((i) => i.branch_id === branchId).sort((a, b) => a.position - b.position)
+  }
+  branchesOf(itemId: string) {
+    return this.branches.filter((b) => b.parent_item_id === itemId)
+  }
+
+  toggle(item: Item) {
+    return this.run(async () => {
+      item.done = !item.done
+      await api.updateItem(item.id, { done: item.done })
+    })
+  }
+  addItem(branchId: string, title: string) {
+    return this.run(async () => {
+      this.items.push(await api.createItem(this.roadmap!.id, branchId, title))
+    })
+  }
+  saveItem(id: string, changes: Partial<Item>) {
+    return this.run(async () => {
+      await api.updateItem(id, changes)
+      const item = this.items.find((i) => i.id === id)
+      if (item) Object.assign(item, changes)
+    })
+  }
+  removeItem(item: Item) {
+    return this.run(async () => {
+      const images = imagesUnder(item.id, this.branches, this.items)
+      const gone = branchIdsUnderItem(item.id, this.branches, this.items)
+      await api.deleteItem(item.id)
+      this.items = this.items.filter((i) => i.id !== item.id && !gone.has(i.branch_id))
+      this.branches = this.branches.filter((b) => !gone.has(b.id))
+      await api.deleteImages(images)
+    })
+  }
+  addBranch(itemId: string) {
+    return this.run(async () => {
+      this.branches.push(await api.createBranch(this.roadmap!.id, itemId, 'New branch'))
+      this.editBranch = this.branches[this.branches.length - 1]
+    })
+  }
+  saveBranch(id: string, changes: Partial<Branch>) {
+    return this.run(async () => {
+      await api.updateBranch(id, changes)
+      const branch = this.branches.find((b) => b.id === id)
+      if (branch) Object.assign(branch, changes)
+    })
+  }
+  removeBranch(branch: Branch) {
+    return this.run(async () => {
+      const gone = branchIdsUnder([branch.id], this.branches, this.items)
+      const images = this.items.filter((i) => gone.has(i.branch_id)).flatMap((i) => i.images)
+      await api.deleteBranch(branch.id)
+      this.items = this.items.filter((i) => !gone.has(i.branch_id))
+      this.branches = this.branches.filter((b) => !gone.has(b.id))
+      await api.deleteImages(images)
+    })
+  }
+  saveRoadmap(changes: Partial<Roadmap>) {
+    return this.run(async () => {
+      await api.updateRoadmap(this.roadmap!.id, changes)
+      Object.assign(this.roadmap!, changes)
+    })
+  }
+
+  canDrop(itemId: string, branchId: string) {
+    return !branchIdsUnderItem(itemId, this.branches, this.items).has(branchId)
+  }
+  /** `index` counts the branch's items without the moved one. */
+  async move(itemId: string, branchId: string, index: number) {
+    const item = this.items.find((i) => i.id === itemId)
+    if (!item || !this.canDrop(itemId, branchId)) return
+    const current = this.itemsOf(branchId)
+    const siblings = current.filter((i) => i.id !== itemId)
+    if (index < 0 || index > siblings.length || current[index]?.id === itemId) return
+    await this.run(async () => {
+      siblings.splice(index, 0, item)
+      item.branch_id = branchId
+      siblings.forEach((s, i) => (s.position = i))
+      await api.moveItem(itemId, branchId, index)
+    })
+  }
+}
