@@ -327,6 +327,15 @@ function createServer(db: SupabaseClient, origin: string) {
   return server
 }
 
+async function isValid(db: SupabaseClient, token: string) {
+  try {
+    const { data, error } = await db.auth.getClaims(token)
+    return !error && Boolean(data?.claims.sub)
+  } catch {
+    return false
+  }
+}
+
 export default async (req: Request) => {
   const { origin, pathname } = new URL(req.url)
   const supabaseUrl = process.env.VITE_SUPABASE_URL!
@@ -346,7 +355,8 @@ export default async (req: Request) => {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     global: { headers: token ? { Authorization: `Bearer ${token}` } : {} },
   })
-  if (!token || (await db.auth.getUser(token)).error) {
+  // Checked against Supabase's public signing keys, so most requests need no call to its rate-limited auth API.
+  if (!token || !(await isValid(db, token))) {
     return Response.json(
       { error: 'unauthorized' },
       {
@@ -365,7 +375,9 @@ export default async (req: Request) => {
   return transport.handleRequest(req)
 }
 
-// Netlify reads this without running the file, so the paths must be written out in full.
+// Netlify reads this without running the file, so the values must be written out in full.
 export const config: Config = {
   path: ['/mcp', '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'],
+  // Per visitor. Claude's users share its addresses, so this is generous; the database limits each account.
+  rateLimit: { windowLimit: 120, windowSize: 60, aggregateBy: ['ip', 'domain'] },
 }

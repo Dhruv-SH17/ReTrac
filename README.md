@@ -27,7 +27,7 @@ You need a recent version of Node.js, a [Supabase](https://supabase.com) project
    npm install
    ```
 
-2. Run `supabase/migrations/0001_init.sql` in the Supabase SQL editor.
+2. Run each file in `supabase/migrations` in the Supabase SQL editor, in order.
 3. In Google Cloud, create an OAuth client of type **Web application**. Add `http://localhost:5173` as a JavaScript origin, and the callback URL from Supabase's Google provider page as a redirect URI.
 4. In Supabase, turn on the Google provider with that client's ID and secret.
 5. In Supabase, under **Authentication > URL Configuration**, set the Site URL to `http://localhost:5173` and add it to the redirect URLs.
@@ -87,6 +87,20 @@ Then, for each person connecting:
 2. Sign in to ReTrac and choose **Allow**.
 
 You can then ask Claude for things like "make me a roadmap for learning guitar". Claude can also edit and delete roadmaps when you ask, but it can't add images.
+
+## Limits
+
+These keep the free plans usable for everyone:
+
+| Limit | Per user |
+|---|---|
+| Adds and edits | 120 a minute |
+| Roadmaps | 20 |
+| Branches | 300, counting each roadmap's main path |
+| Items | 1,000 |
+| Images | 50, up to 2 MB each after compression, and 20 per item |
+
+The database enforces these, so they apply to the app and to Claude. To change them, edit the numbers in `supabase/migrations/0002_limits.sql` before running it. The MCP server also accepts at most 120 requests a minute from one IP address.
 
 ## Project structure
 

@@ -7,6 +7,7 @@
   import Modal from './Modal.svelte'
   import Picture from './Picture.svelte'
 
+  const MAX_IMAGES = 20 // also enforced by the database
   type Props = { board: Board; kind: 'item' | 'branch' | 'roadmap'; target: Item | Branch | Roadmap; onclose: () => void }
   let { board, kind, target, onclose }: Props = $props()
 
@@ -28,6 +29,10 @@
     const input = event.currentTarget as HTMLInputElement
     const files = [...(input.files ?? [])]
     input.value = ''
+    if (images.length + files.length > MAX_IMAGES) {
+      problem = `An item can have up to ${MAX_IMAGES} images.`
+      return
+    }
     busy = 'Uploading…'
     problem = ''
     try {

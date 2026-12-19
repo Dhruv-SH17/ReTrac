@@ -63,7 +63,12 @@ export async function uploadImage(roadmapId: string, blob: Blob) {
   if (!data.session) throw new Error('Please sign in again')
   const extension = blob.type.split('/')[1]
   const path = `${data.session.user.id}/${roadmapId}/${crypto.randomUUID()}.${extension}`
-  check(await supabase.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' }))
+  const { error } = await supabase.storage.from('images').upload(path, blob, { contentType: blob.type, cacheControl: '31536000' })
+  // Uploads only go to the user's own folder, so a refusal means the image limit was reached.
+  if (error?.message.includes('row-level security')) {
+    throw new Error('You have reached the limit of 50 images. Delete some to add more.')
+  }
+  if (error) throw new Error(error.message)
   return path
 }
 /** Leftover files are harmless, so a failed cleanup never blocks the user. */
