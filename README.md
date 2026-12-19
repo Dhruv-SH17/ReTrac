@@ -6,8 +6,9 @@ A lightweight web app for tracking your progress along any skill or path, laid o
 
 - Multiple roadmaps, each with a main path of checklist items joined by a dotted line
 - Branches off any item, with their own titles, descriptions, items and further branches
+- Branches collapse when you click their heading, to keep big roadmaps easy to read
 - Descriptions, images and target dates on items, with overdue items shown in red
-- Edit mode for adding, changing and dragging items. With it off, you can only tick items, expand them and view images
+- Edit mode for adding, changing and dragging items. With it off, you can only tick items, expand them, collapse branches and view images
 - An MCP server, so Claude can create and manage roadmaps in your account
 
 ## Tech stack

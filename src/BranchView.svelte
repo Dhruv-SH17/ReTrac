@@ -1,12 +1,15 @@
 <script lang="ts">
   import type { Board } from './lib/board.svelte'
-  import type { Branch, Item } from './lib/tree'
+  import { isOverdue, type Branch, type Item } from './lib/tree'
   import ItemCard from './ItemCard.svelte'
   import BranchView from './BranchView.svelte'
 
   let { board, branch, side }: { board: Board; branch: Branch; side: 'main' | 'left' | 'right' } = $props()
   let title = $state('')
   const items = $derived(board.itemsOf(branch.id))
+  const collapsed = $derived(side !== 'main' && board.collapsed.includes(branch.id))
+  const hidden = $derived(collapsed ? board.itemsUnder(branch.id) : [])
+  const hiddenOverdue = $derived(hidden.filter(isOverdue).length)
 
   // Branches off the main path alternate sides; deeper ones keep going outwards.
   const sides = $derived.by(() => {
@@ -47,9 +50,18 @@
 
 <section class="branch {side}" data-branch={branch.id} aria-label={branch.title || 'Main path'}>
   {#if side !== 'main'}
-    <header class="branch-head">
-      <h2>{branch.title}</h2>
+    <header class="branch-head" class:collapsed>
+      <h2>
+        <button aria-expanded={!collapsed} onclick={() => board.toggleBranch(branch.id)}>
+          <span>{branch.title}</span><span class="chevron" class:open={!collapsed} aria-hidden="true">›</span>
+        </button>
+      </h2>
       {#if branch.description}<p>{branch.description}</p>{/if}
+      {#if collapsed}
+        <p>
+          {hidden.filter((i) => i.done).length} of {hidden.length} done{#if hiddenOverdue}<span class="late"> · {hiddenOverdue} overdue</span>{/if}
+        </p>
+      {/if}
       {#if board.editing}
         <div class="tools">
           <button onclick={() => (board.editBranch = branch)}>Edit</button>
@@ -58,7 +70,7 @@
       {/if}
     </header>
   {/if}
-  {#each items as item, i (item.id)}
+  {#each collapsed ? [] : items as item, i (item.id)}
     <div class="row" class:linked={board.editing || i < items.length - 1}>
       {#if side !== 'right'}{@render children(item, 'left')}{/if}
       <div class="cell">
@@ -69,7 +81,9 @@
     </div>
   {/each}
   {#if dropIndex >= 0 && dropIndex === others.length}<div class="drop end"></div>{/if}
-  {#if board.editing}
+  {#if collapsed}
+    <!-- Contents are hidden until the heading is clicked again. -->
+  {:else if board.editing}
     <form class="add" onsubmit={add}>
       <input bind:value={title} maxlength="200" placeholder="Add an item" aria-label="New item title" />
       <button disabled={!title.trim()}>Add</button>

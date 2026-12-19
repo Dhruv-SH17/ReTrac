@@ -73,7 +73,7 @@ img { display: block; max-width: 100%; border-radius: 6px; }
 .right > .row { grid-template-columns: var(--card-width) auto; justify-content: start; }
 .left > .row { grid-template-columns: auto var(--card-width); justify-content: end; }
 .cell { position: relative; padding-bottom: 28px; }
-.linked > .cell::before, .branch-head::before {
+.linked > .cell::before, .branch-head:not(.collapsed)::before {
   content: ''; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 2px dotted var(--dots);
 }
 .card, .branch-head { width: var(--card-width); }
@@ -96,9 +96,14 @@ img { display: block; max-width: 100%; border-radius: 6px; }
 .more { display: grid; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
 .picture { padding: 0; border: 0; cursor: zoom-in; }
 .branch-head { position: relative; padding-bottom: 20px; }
-.branch-head::before { top: 24px; }
-.branch-head > * { position: relative; background: var(--bg); }
+.branch-head:not(.collapsed)::before { top: auto; height: 18px; }
 .branch-head h2 { padding-top: 10px; }
+.branch-head h2 button { display: inline-flex; gap: 8px; padding: 0; border: 0; border-radius: 3px; font-weight: inherit; text-align: inherit; }
+.branch-head h2 button span:first-child { min-width: 0; }
+/* Stretches the click area over the whole heading; the edit buttons sit above it. */
+.branch-head h2 button::after { content: ''; position: absolute; inset: 0; }
+.branch-head .tools { position: relative; width: fit-content; }
+.branch-head .late { color: var(--red); }
 .branch-head p { color: var(--muted); font-size: 14px; }
 .branch-head .tools { margin: 0; padding-top: 8px; }
 .branch > .add, .branch > .empty { width: var(--card-width); }
@@ -107,7 +112,7 @@ img { display: block; max-width: 100%; border-radius: 6px; }
 .main > .add, .main > .empty, .main > .drop { margin-inline: auto; }
 .left > .branch-head, .left > .add, .left > .empty, .left > .drop { margin-left: auto; }
 .left > .branch-head { text-align: right; }
-.left > .branch-head .tools { justify-content: flex-end; }
+.left > .branch-head .tools { margin-left: auto; }
 .offshoot { position: relative; }
 .side.right > .offshoot { padding-left: 48px; }
 .side.left > .offshoot { padding-right: 48px; }
@@ -147,9 +152,9 @@ dialog::backdrop { background: rgb(0 0 0 / 0.6); }
   .card, .branch-head, .branch > .add, .branch > .empty, .drop { width: 100%; }
   .linked > .cell::before { display: none; }
   .row.linked::before { content: ''; position: absolute; left: 8px; top: 0; bottom: 0; border-left: 2px dotted var(--dots); }
-  .branch-head::before { left: 8px; }
+  .branch-head:not(.collapsed)::before { left: 8px; }
   .left > .branch-head { text-align: left; }
-  .left > .branch-head .tools { justify-content: flex-start; }
+  .left > .branch-head .tools { margin-left: 0; }
   .side.left > .offshoot, .side.right > .offshoot { padding: 0 0 0 32px; }
   .side.left > .offshoot::before, .side.right > .offshoot::before { left: 10px; right: auto; width: 18px; }
   .side.left > .offshoot::after, .side.right > .offshoot::after { left: 8px; right: auto; }

@@ -1,6 +1,16 @@
 import * as api from './api'
 import { branchIdsUnder, branchIdsUnderItem, imagesUnder, type Branch, type Item, type Roadmap } from './tree'
 
+const collapsedKey = (roadmapId: string) => `retrac:collapsed:${roadmapId}`
+function readCollapsed(roadmapId: string): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(collapsedKey(roadmapId)) ?? '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
 /** State of the open roadmap. */
 export class Board {
   roadmap = $state<Roadmap | null>(null)
@@ -14,6 +24,8 @@ export class Board {
   editItem = $state<Item | null>(null)
   editBranch = $state<Branch | null>(null)
   viewing = $state<string | null>(null)
+  /** Ids of collapsed branches, remembered on this device. */
+  collapsed = $state<string[]>([])
 
   main = $derived(this.branches.find((b) => !b.parent_item_id))
   done = $derived(this.items.filter((i) => i.done).length)
@@ -38,6 +50,7 @@ export class Board {
       this.roadmap = data.roadmap
       this.branches = data.branches
       this.items = data.items
+      this.collapsed = readCollapsed(id).filter((b) => data.branches.some((branch) => branch.id === b))
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e)
     }
@@ -49,6 +62,22 @@ export class Board {
   }
   branchesOf(itemId: string) {
     return this.branches.filter((b) => b.parent_item_id === itemId)
+  }
+
+  toggleBranch(branchId: string) {
+    this.collapsed = this.collapsed.includes(branchId)
+      ? this.collapsed.filter((id) => id !== branchId)
+      : [...this.collapsed, branchId]
+    try {
+      localStorage.setItem(collapsedKey(this.roadmap!.id), JSON.stringify(this.collapsed))
+    } catch {
+      // Storage can be full or blocked; collapsing still works until the page is closed.
+    }
+  }
+  /** Every item in a branch, including those in branches below it. */
+  itemsUnder(branchId: string) {
+    const ids = branchIdsUnder([branchId], this.branches, this.items)
+    return this.items.filter((i) => ids.has(i.branch_id))
   }
 
   toggle(item: Item) {
