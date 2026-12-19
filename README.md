@@ -62,13 +62,28 @@ You need a recent version of Node.js, a [Supabase](https://supabase.com) project
 
 The free Supabase plan pauses projects after a week of inactivity. `netlify/functions/keepalive.ts` queries the database once a day to help prevent that.
 
+The site must be public. If Netlify's own login protection is on, visitors and Claude can't reach it.
+
 ## Connect Claude
 
 This needs the deployed site.
 
-1. In Supabase, turn on the OAuth server with dynamic client registration, and set its authorization path to `/oauth/consent`.
-2. In Claude, add a custom connector with the URL `https://YOUR-SITE/mcp`.
-3. Sign in to ReTrac and choose **Allow**.
+Set up once, as the site owner:
+
+1. In Supabase, turn on the OAuth server and set its authorization path to `/oauth/consent`. Leave dynamic client registration off, so strangers can't register apps that pose as Claude.
+2. Under **Authentication > OAuth Apps**, add a public client named `Claude` with these redirect URLs:
+
+   ```
+   https://claude.ai/api/mcp/auth_callback
+   https://claude.com/api/mcp/auth_callback
+   ```
+
+3. Copy its client ID and share it with anyone who wants to connect. A public client has no secret, so the ID is safe to share.
+
+Then, for each person connecting:
+
+1. In Claude, add a custom connector with the URL `https://YOUR-SITE/mcp`, and enter the client ID under **Advanced settings**.
+2. Sign in to ReTrac and choose **Allow**.
 
 You can then ask Claude for things like "make me a roadmap for learning guitar". Claude can also edit and delete roadmaps when you ask, but it can't add images.
 
