@@ -45,8 +45,8 @@ export async function deleteBranch(id: string) {
   check(await supabase.from('branches').delete().eq('id', id))
 }
 
-export async function createItem(roadmap_id: string, branch_id: string, title: string) {
-  return check(await supabase.from('items').insert({ roadmap_id, branch_id, title }).select().single()) as Item
+export async function createItem(roadmap_id: string, branch_id: string, title: string, color: string | null) {
+  return check(await supabase.from('items').insert({ roadmap_id, branch_id, title, color }).select().single()) as Item
 }
 export async function updateItem(id: string, changes: Partial<Item>) {
   check(await supabase.from('items').update(changes).eq('id', id).select('id').single())

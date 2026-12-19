@@ -2,6 +2,7 @@
   import type { Board } from './lib/board.svelte'
   import { isOverdue, type Item } from './lib/tree'
   import { startDrag } from './lib/drag'
+  import { unfold } from './lib/motion'
   import Picture from './Picture.svelte'
 
   let { board, item }: { board: Board; item: Item } = $props()
@@ -52,7 +53,7 @@
   </div>
   {#if date}<p class="date">{overdue ? 'Overdue · ' : ''}{date}</p>{/if}
   {#if open && hasMore}
-    <div class="more">
+    <div class="more" transition:unfold>
       {#if item.description}<p>{item.description}</p>{/if}
       {#each item.images as path (path)}
         <button class="picture" aria-label="View image full size" onclick={() => (board.viewing = path)}>

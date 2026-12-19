@@ -4,6 +4,7 @@
   import type { Branch, Item, Roadmap } from './lib/tree'
   import { deleteImages, uploadImage } from './lib/api'
   import { compress } from './lib/image'
+  import ColorPicker from './ColorPicker.svelte'
   import Modal from './Modal.svelte'
   import Picture from './Picture.svelte'
 
@@ -18,6 +19,7 @@
   let title = $state(start.title)
   let description = $state(start.description)
   let due = $state(item?.due_date ?? '')
+  let color = $state(untrack(() => (kind === 'roadmap' ? null : (start as Item | Branch).color)))
   let images = $state([...original])
   let busy = $state('')
   let problem = $state('')
@@ -59,9 +61,9 @@
     const changes = { title: title.trim(), description: description.trim() }
     const kept = $state.snapshot(images)
     const ok = item
-      ? await board.saveItem(start.id, { ...changes, due_date: due || null, images: kept })
+      ? await board.saveItem(start.id, { ...changes, color, due_date: due || null, images: kept })
       : kind === 'branch'
-        ? await board.saveBranch(start.id, changes)
+        ? await board.saveBranch(start.id, { ...changes, color })
         : await board.saveRoadmap(changes)
     busy = ''
     saving = false
@@ -84,6 +86,9 @@
   <form class="details" onsubmit={save}>
     <label>Title <input bind:value={title} maxlength="200" required /></label>
     <label>Description <textarea bind:value={description} maxlength="10000" rows="5"></textarea></label>
+    {#if kind !== 'roadmap'}
+      <div class="field">Color <ColorPicker bind:color /></div>
+    {/if}
     {#if item}
       <label>Target date <input type="date" bind:value={due} /></label>
       <div class="images">

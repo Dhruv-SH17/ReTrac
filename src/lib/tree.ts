@@ -1,6 +1,13 @@
 export type Roadmap = { id: string; title: string; description: string }
 export type RoadmapSummary = Roadmap & { total: number; done: number }
-export type Branch = { id: string; roadmap_id: string; parent_item_id: string | null; title: string; description: string }
+export type Branch = {
+  id: string
+  roadmap_id: string
+  parent_item_id: string | null
+  title: string
+  description: string
+  color: string | null // null means it takes the color of whatever it hangs off
+}
 export type Item = {
   id: string
   roadmap_id: string
@@ -10,6 +17,7 @@ export type Item = {
   due_date: string | null
   done: boolean
   images: string[]
+  color: string | null // as for branches
   position: number
 }
 

@@ -15,6 +15,8 @@ export function startDrag(event: PointerEvent, board: Board, itemId: string) {
   ghost.removeAttribute('data-item')
   ghost.classList.add('ghost')
   ghost.style.width = `${box.width}px`
+  // The color comes from the card's place in the roadmap, which the copy is outside of.
+  ghost.style.setProperty('--accent', getComputedStyle(card).getPropertyValue('--accent'))
   document.body.append(ghost)
   board.dragging = itemId
   let x = event.clientX

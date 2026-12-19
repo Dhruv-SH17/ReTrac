@@ -12,6 +12,8 @@ See [DEMO.md](DEMO.md) for a full tour.
 - Branches off any item, with their own titles, descriptions, items and further branches
 - Branches collapse when you click their heading, to keep big roadmaps easy to read
 - Descriptions, images and target dates on items, with overdue items shown in red
+- A list of the branches off the main path, to jump straight to any of them
+- Accent colors on items and branches, from eight presets or your own. Everything below takes the same color
 - Edit mode for adding, changing and dragging items. With it off, you can only tick items, expand them, collapse branches and view images
 - An MCP server, so Claude can create and manage roadmaps in your account
 

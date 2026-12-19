@@ -80,22 +80,30 @@ export class Board {
     return this.items.filter((i) => ids.has(i.branch_id))
   }
 
+  /** Lets a newly picked color show through everything below it. The database does the same on save. */
+  private clearColors(branchIds: Set<string>) {
+    for (const b of this.branches) if (branchIds.has(b.id)) b.color = null
+    for (const i of this.items) if (branchIds.has(i.branch_id)) i.color = null
+  }
+
   toggle(item: Item) {
     return this.run(async () => {
       item.done = !item.done
       await api.updateItem(item.id, { done: item.done })
     })
   }
-  addItem(branchId: string, title: string) {
+  addItem(branchId: string, title: string, color: string | null) {
     return this.run(async () => {
-      this.items.push(await api.createItem(this.roadmap!.id, branchId, title))
+      this.items.push(await api.createItem(this.roadmap!.id, branchId, title, color))
     })
   }
   saveItem(id: string, changes: Partial<Item>) {
     return this.run(async () => {
       await api.updateItem(id, changes)
       const item = this.items.find((i) => i.id === id)
-      if (item) Object.assign(item, changes)
+      if (!item) return
+      if (changes.color && changes.color !== item.color) this.clearColors(branchIdsUnderItem(id, this.branches, this.items))
+      Object.assign(item, changes)
     })
   }
   removeItem(item: Item) {
@@ -118,7 +126,9 @@ export class Board {
     return this.run(async () => {
       await api.updateBranch(id, changes)
       const branch = this.branches.find((b) => b.id === id)
-      if (branch) Object.assign(branch, changes)
+      if (!branch) return
+      if (changes.color && changes.color !== branch.color) this.clearColors(branchIdsUnder([id], this.branches, this.items))
+      Object.assign(branch, changes)
     })
   }
   removeBranch(branch: Branch) {
