@@ -29,12 +29,12 @@ export function startDrag(event: PointerEvent, board: Board, itemId: string) {
     board.drop = null
     if (!branchId || over?.dataset.item === itemId || !board.canDrop(itemId, branchId)) return
     const siblings = board.itemsOf(branchId).filter((i) => i.id !== itemId)
-    let index = siblings.length
-    if (over) {
-      const r = over.getBoundingClientRect()
-      index = siblings.findIndex((i) => i.id === over.dataset.item) + (y > r.top + r.height / 2 ? 1 : 0)
-    }
-    board.drop = { branchId, index }
+    // Goes before the first card whose middle is below the pointer, so gaps between cards work too.
+    const before = siblings.findIndex((i) => {
+      const r = document.querySelector(`[data-item="${i.id}"]`)?.getBoundingClientRect()
+      return r && y < r.top + r.height / 2
+    })
+    board.drop = { branchId, index: before < 0 ? siblings.length : before }
   }
   // Scrolls while the pointer is held near an edge of the window.
   const tick = () => {

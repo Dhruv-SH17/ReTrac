@@ -2,6 +2,10 @@
 
 A lightweight web app for tracking your progress along any skill or path, laid out as a roadmap.
 
+![A roadmap for learning web development, with branches on both sides of the main path](docs/images/roadmap.png)
+
+See [DEMO.md](DEMO.md) for a full tour.
+
 ## Features
 
 - Multiple roadmaps, each with a main path of checklist items joined by a dotted line
@@ -109,7 +113,8 @@ The database enforces these, so they apply to the app and to Claude. To change t
 | `src/` | The web app |
 | `src/lib/` | Data access, roadmap state, dragging and image compression |
 | `netlify/functions/` | The MCP server and the daily keep-alive |
-| `supabase/migrations/` | Database schema and security rules |
+| `supabase/migrations/` | Database schema, security rules and limits |
+| `docs/images/` | Screenshots for the demo |
 
 ## Privacy
 

@@ -2,6 +2,9 @@
   command = "npm run build"
   publish = "dist"
   functions = "netlify/functions"
+  # Each deploy uses credits, so skip it when only docs or SQL files changed.
+  # Builds anyway if Netlify has no earlier commit to compare with (both refs are then the same).
+  ignore = """[ "$CACHED_COMMIT_REF" != "$COMMIT_REF" ] && git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ":(exclude)*.md" ":(exclude)docs" ":(exclude)supabase" ":(exclude).gitignore" ":(exclude).env.example" """
 
 [[redirects]]
   from = "/*"
