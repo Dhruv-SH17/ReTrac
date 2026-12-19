@@ -365,4 +365,7 @@ export default async (req: Request) => {
   return transport.handleRequest(req)
 }
 
-export const config: Config = { path: ['/mcp', METADATA_PATH, `${METADATA_PATH}/mcp`] }
+// Netlify reads this without running the file, so the paths must be written out in full.
+export const config: Config = {
+  path: ['/mcp', '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp'],
+}
